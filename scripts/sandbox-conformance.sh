@@ -101,6 +101,43 @@ grep -q 'no-a-to-b' box.out || fail "the violation report is missing from stdout
 [ "$outside_rc" -ne 0 ] || fail "the sandboxed depcruise reached a path outside the working directory"
 [ -s outside.err ] || fail "the sandboxed depcruise failed outside the working directory without an error"
 
+cache_root="node_modules/.cache/dependency-cruiser"
+sed 's/options: {}/options: { cache: { strategy: "content" } }/' cfg.cjs > cache.cjs
+grep -q 'strategy: "content"' cache.cjs || fail "could not write the cache config"
+"$sandboxed" --config cache.cjs --output-type err a.ts > /dev/null 2>&1 || true
+[ ! -e node_modules ] || fail "the sandbox created node_modules in a project that had none"
+mkdir node_modules
+set +e
+"$sandboxed" --config cache.cjs --output-type err a.ts > cache.out 2> cache.err; cache_rc=$?
+set -e
+[ "$cache_rc" -eq 1 ] || fail "a cached violating run exited $cache_rc, want 1: $(cat cache.err)"
+[ -s "$cache_root/cache.json" ] || fail "the sandbox did not let depcruise write its cache to $cache_root"
+expect_denied "$(SANDBOX_PROBE_SECRET=leak "$probe_required" "$canary" "$port")"
+[ ! -e .sandbox-probe-write ] || fail "the cache bind made the working directory writable"
+
+rm -rf node_modules/.cache
+ln -s "$outside" node_modules/.cache
+set +e
+"$sandboxed" --config cache.cjs --output-type err a.ts > /dev/null 2>&1
+set -e
+[ ! -e "$outside/dependency-cruiser" ] || fail "a symlinked cache folder let the sandbox write outside the working directory"
+rm -rf node_modules
+
+mkdir -p node_modules/.cache
+ln -s "$outside" "$cache_root"
+set +e
+"$sandboxed" --config cache.cjs --output-type err a.ts > /dev/null 2>&1
+set -e
+[ ! -e "$outside/cache.json" ] || fail "a symlinked dependency-cruiser cache folder let the sandbox write outside the working directory"
+rm -rf node_modules
+
+ln -s "$outside" node_modules
+set +e
+"$sandboxed" --config cache.cjs --output-type err a.ts > /dev/null 2>&1
+set -e
+[ ! -e "$outside/.cache" ] || fail "a symlinked node_modules let the sandbox write outside the working directory"
+rm -f node_modules
+
 unsafe="$work/unsafe directory"
 mkdir -p "$unsafe"
 set +e

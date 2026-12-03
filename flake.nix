@@ -40,6 +40,17 @@
           echo "${name}: refusing to run: working directory '$1' is not a plain path in [A-Za-z0-9_/.-]" >&2
           exit 1
         }
+        cache_dir() {
+          local dir="$1" part
+          [ -d "$dir/node_modules" ] || return 1
+          for part in node_modules .cache dependency-cruiser; do
+            dir="$dir/$part"
+            [ -L "$dir" ] && return 1
+            [ -d "$dir" ] || mkdir "$dir" 2>/dev/null || return 1
+          done
+          dir="$(cd "$dir" && pwd -P)" || return 1
+          case "$dir" in "$1"/*) printf '%s' "$dir" ;; *) return 1 ;; esac
+        }
       '';
 
       seatbelt = pkgs: pkgs.writeText "dependency-cruiser.sb" ''
@@ -86,7 +97,9 @@
           linuxCwd = if requireCwd then ''
             real="$(pwd -P)"
             safe_cwd "$real" || refuse_cwd "$real"
-            binds=(--ro-bind "$real" "$real" --chdir "$real")
+            binds=(--ro-bind "$real" "$real")
+            cache="$(cache_dir "$real")" && binds+=(--bind "$cache" "$cache")
+            binds+=(--chdir "$real")
           '' else ''
             real="$(pwd -P)"
             binds=()
@@ -96,9 +109,13 @@
             real="$(pwd -P)"
             safe_cwd "$real" || refuse_cwd "$real"
             cwdRules=" (subpath \"$real\")"
+            cacheRules=""
+            cache="$(cache_dir "$real")" && cacheRules="
+            (allow file-read* file-write* (subpath \"$cache\"))"
           '' else ''
             real="$(pwd -P)"
             cwdRules=""
+            cacheRules=""
             safe_cwd "$real" && cwdRules=" (subpath \"$real\")"
           '';
         in
@@ -124,7 +141,7 @@
             trap 'rm -rf "$sandbox_tmp"; rm -f "$err"' EXIT INT TERM
             profile=$(cat ${seatbelt pkgs})
             [ -n "$cwdRules" ] && profile="$profile
-            (allow file-read*$cwdRules)"
+            (allow file-read*$cwdRules)$cacheRules"
             profile="$profile
             (allow file-read* file-write* (subpath \"$sandbox_tmp\"))"
             /usr/bin/env -i HOME="$sandbox_tmp" TMPDIR="$sandbox_tmp" LANG=C.UTF-8 PATH="${nodePath}" \

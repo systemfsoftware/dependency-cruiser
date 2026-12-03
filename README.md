@@ -150,6 +150,16 @@ readme) or in an self-containing `html` file.
   see the `depcruise` script in the
   [package.json](https://github.com/sverweij/dependency-cruiser/blob/main/package.json#L76)
 
+## Cache in the sandboxed build
+
+The sandboxed `depcruise` mounts the working directory read-only. When the project has a `node_modules` folder, it also mounts `node_modules/.cache/dependency-cruiser` (the default cache folder) writable, so `cache` works. It creates that folder when it is missing, and skips the mount when any part of the path is a symlink. Use the `content` strategy: the sandbox has no `git`, which the default `metadata` strategy needs.
+
+```js
+options: { cache: { strategy: "content" } }
+```
+
+Code inside the sandbox can write that folder, so treat its contents as untrusted: a run outside the sandbox (`dependency-cruiser-unwrapped`) should use its own `cache.folder`, never the one the sandbox writes.
+
 ## Run in CI
 
 On a GitHub-hosted Ubuntu runner, keep the sandbox and let it create an unprivileged user namespace:
