@@ -1,0 +1,11 @@
+extends: .github
+queue_rules:
+  - name: default
+    queue_conditions: &checks
+      - check-success = build · x86_64-linux
+      - check-success = build · aarch64-linux
+      - check-success = build · aarch64-darwin
+      - check-success = check-linux (22.x, ubuntu-latest)
+      - check-success = check-linux (26.x, ubuntu-latest)
+      - check-success = check-windows
+    merge_conditions: *checks
