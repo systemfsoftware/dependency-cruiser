@@ -152,7 +152,7 @@ readme) or in an self-containing `html` file.
 
 ## Cache in the sandboxed build
 
-The sandboxed `depcruise` mounts the working directory read-only. When the project has a `node_modules` folder, it also mounts `node_modules/.cache/dependency-cruiser` (the default cache folder) writable, so `cache` works. It skips that mount when any part of the path is a symlink. Use the `content` strategy: the sandbox has no `git`, which the default `metadata` strategy needs.
+The sandboxed `depcruise` mounts the working directory read-only. When the project has a `node_modules` folder, it also mounts `node_modules/.cache/dependency-cruiser` (the default cache folder) writable, so `cache` works. It creates that folder when it is missing, and skips the mount when any part of the path is a symlink. Use the `content` strategy: the sandbox has no `git`, which the default `metadata` strategy needs.
 
 ```js
 options: { cache: { strategy: "content" } }

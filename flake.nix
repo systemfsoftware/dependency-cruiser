@@ -42,7 +42,7 @@
         }
         cache_dir() {
           local dir="$1" part
-          [ -d "$dir/node_modules" ] && [ ! -L "$dir/node_modules" ] || return 1
+          [ -d "$dir/node_modules" ] || return 1
           for part in node_modules .cache dependency-cruiser; do
             dir="$dir/$part"
             [ -L "$dir" ] && return 1

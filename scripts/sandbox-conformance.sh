@@ -123,6 +123,21 @@ set -e
 [ ! -e "$outside/dependency-cruiser" ] || fail "a symlinked cache folder let the sandbox write outside the working directory"
 rm -rf node_modules
 
+mkdir -p node_modules/.cache
+ln -s "$outside" "$cache_root"
+set +e
+"$sandboxed" --config cache.cjs --output-type err a.ts > /dev/null 2>&1
+set -e
+[ ! -e "$outside/cache.json" ] || fail "a symlinked dependency-cruiser cache folder let the sandbox write outside the working directory"
+rm -rf node_modules
+
+ln -s "$outside" node_modules
+set +e
+"$sandboxed" --config cache.cjs --output-type err a.ts > /dev/null 2>&1
+set -e
+[ ! -e "$outside/.cache" ] || fail "a symlinked node_modules let the sandbox write outside the working directory"
+rm -f node_modules
+
 unsafe="$work/unsafe directory"
 mkdir -p "$unsafe"
 set +e
