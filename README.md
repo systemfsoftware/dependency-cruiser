@@ -158,6 +158,8 @@ The sandboxed `depcruise` mounts the working directory read-only. When the proje
 options: { cache: { strategy: "content" } }
 ```
 
+Code inside the sandbox can write that folder, so treat its contents as untrusted: a run outside the sandbox (`dependency-cruiser-unwrapped`) should use its own `cache.folder`, never the one the sandbox writes.
+
 ## Run in CI
 
 On a GitHub-hosted Ubuntu runner, keep the sandbox and let it create an unprivileged user namespace:
