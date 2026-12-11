@@ -2,6 +2,7 @@ extends: .github
 queue_rules:
   - name: default
     queue_conditions: &checks
+      - check-success = harness / review-gate
       - check-success = build · x86_64-linux
       - check-success = build · aarch64-linux
       - check-success = build · aarch64-darwin
