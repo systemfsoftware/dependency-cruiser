@@ -150,6 +150,9 @@ readme) or in an self-containing `html` file.
   see the `depcruise` script in the
   [package.json](https://github.com/sverweij/dependency-cruiser/blob/main/package.json#L76)
 
+## Inside another sandbox
+
+Some outer sandboxes forbid nested namespaces, and there `bwrap` dies with `Failed to make / slave`. The wrapper stands down only when two things hold: the outer sandbox sets `SANDBOX_DELEGATED=1`, and creating a namespace fails. It then runs the tool on the checked directory with a scrubbed environment. The decision comes from [tool-sandbox](https://github.com/systemfsoftware/tool-sandbox)'s `delegationGate`. With the signal set where nesting works, it exits 126. `checks.<system>.sandbox-stands-down` proves all three cases under a filter that denies the namespace calls.
 ## Cache in the sandboxed build
 
 The sandboxed `depcruise` mounts the working directory read-only. When the project has a `node_modules` folder, it also mounts `node_modules/.cache/dependency-cruiser` (the default cache folder) writable, so `cache` works. It creates that folder when it is missing, and skips the mount when any part of the path is a symlink. Use the `content` strategy: the sandbox has no `git`, which the default `metadata` strategy needs.

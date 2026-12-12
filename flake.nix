@@ -3,9 +3,13 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    tool-sandbox = {
+      url = "github:systemfsoftware/tool-sandbox";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { self, nixpkgs }:
+  outputs = { self, nixpkgs, tool-sandbox }:
     let
       lib = nixpkgs.lib;
       systems = [ "x86_64-linux" "aarch64-linux" "x86_64-darwin" "aarch64-darwin" ];
@@ -118,11 +122,27 @@
             cacheRules=""
             safe_cwd "$real" && cwdRules=" (subpath \"$real\")"
           '';
+          # The two-key stand-down from tool-sandbox: inside an outer sandbox that forbids nesting
+          # and sets SANDBOX_DELEGATED=1, run on the checked directory with a scrubbed environment.
+          standDown = { bound, mktemp, env }: ''
+            rc=0; ${tool-sandbox.lib.delegationGate pkgs { inherit name; }}/bin/${name}-delegation-gate || rc=$?
+            case $rc in
+              0)
+                if ${bound}; then cd "$real" || exit 1
+                else empty="$(${mktemp} -d)" && cd "$empty" || exit 1; fi
+                scratch="$(${mktemp} -d)" || exit 1
+                exec ${env} -i HOME="$scratch" TMPDIR="$scratch" LANG=C.UTF-8 PATH="${nodePath}" ${binary} "$@"
+                ;;
+              1) ;;
+              *) exit "$rc" ;;
+            esac
+          '';
         in
         if pkgs.stdenv.hostPlatform.isLinux then
           pkgs.writeShellScriptBin name ''
             ${cwdGuard name}
             ${linuxCwd}
+            ${standDown { bound = "[ \"\${#binds[@]}\" -gt 0 ]"; mktemp = "${pkgs.coreutils}/bin/mktemp"; env = "${pkgs.coreutils}/bin/env"; }}
             exec ${pkgs.bubblewrap}/bin/bwrap \
               --ro-bind /nix/store /nix/store \
               --dev /dev --tmpfs /tmp \
@@ -135,6 +155,7 @@
           pkgs.writeShellScriptBin name ''
             ${cwdGuard name}
             ${darwinCwd}
+            ${standDown { bound = "[ -n \"$cwdRules\" ]"; mktemp = "/usr/bin/mktemp"; env = "/usr/bin/env"; }}
             sandbox_tmp="$(mktemp -d /private/tmp/${name}.XXXXXX)"
             sandbox_tmp="$(cd "$sandbox_tmp" && pwd -P)"
             err="$(mktemp /private/tmp/${name}-stderr.XXXXXX)"
@@ -187,6 +208,29 @@
             binary = "${raw}/bin/sandbox-probe";
             cwdMode = "required";
           };
+        } // lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
+          # Inside an outer sandbox that denies namespaces, the wrapper stands down only on
+          # SANDBOX_DELEGATED=1 with a scrubbed environment, fails closed without it, and
+          # refuses the signal where nesting works.
+          sandbox-stands-down =
+            let
+              tool = pkgs.writeShellScript "standdown-tool" ''
+                [ -z "''${STANDDOWN_CANARY-}" ] || { echo "kept the caller's environment" >&2; exit 3; }
+                [ "$PWD" = "$1" ] || { echo "ran in $PWD, not $1" >&2; exit 4; }
+                echo ran
+              '';
+              w = "${mkSandbox pkgs { name = "standdown"; binary = "${tool}"; cwdMode = "required"; }}/bin/standdown";
+              deny = "${tool-sandbox.lib.seccompDenyNs pkgs}/bin/seccomp-deny-ns";
+            in
+            pkgs.runCommand "sandbox-stands-down" { } ''
+              fail() { echo "sandbox-stands-down: $*" >&2; exit 1; }
+              mkdir work && cd work && root="$(pwd -P)"
+              [ "$(SANDBOX_DELEGATED=1 STANDDOWN_CANARY=1 ${deny} ${w} "$root")" = ran ] || fail "no stand-down under the filter"
+              ! ${deny} ${w} "$root" >/dev/null 2>&1 || fail "ran under the filter without the signal"
+              set +e; SANDBOX_DELEGATED=1 ${w} "$root" >/dev/null 2>&1; rc=$?; set -e
+              [ "$rc" = 126 ] || fail "the signal where nesting works: expected 126, got $rc"
+              touch $out
+            '';
         });
     };
 }
