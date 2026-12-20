@@ -1,6 +1,6 @@
 {
   "name": "dependency-cruiser",
-  "version": "18.9.0",
+  "version": "18.9.1",
   "description": "Validate and visualize dependencies. With your rules. JavaScript, TypeScript, CoffeeScript. ES6, CommonJS, AMD.",
   "keywords": [
     "static analysis",
@@ -167,13 +167,13 @@
     "depcruise:graph:doc:fmt-types": "cd types && node ../bin/dependency-cruiser.mjs . --output-type dot | dot -T svg | tee overview.svg | ../bin/wrap-stream-in-html.mjs > overview.html && cd -",
     "depcruise:graph:doc:samples": "sh tools/generate-samples.sh",
     "depcruise:graph:mermaid": "node ./bin/dependency-cruiser.mjs bin src --include-only ^src/ --collapse 2 --output-type mermaid",
-    "depcruise:graph:mermaid:diff": "node ./bin/dependency-cruiser.mjs bin src test types tools --config configs/.dependency-cruiser-unlimited.mjs --output-type mermaid --affected $SHA",
-    "depcruise:graph:view": "node ./bin/dependency-cruiser.mjs bin src --prefix vscode://file/$(pwd)/ --config configs/.dependency-cruiser-show-metrics-config.mjs --output-type dot-webpage --progress cli-feedback --highlight \"$(watskeburt main)\" | browser",
-    "depcruise:graph:view:diff": "node ./bin/dependency-cruiser.mjs bin src test --prefix vscode://file/$(pwd)/ --config configs/.dependency-cruiser-unlimited.mjs --output-type dot-webpage --progress cli-feedback --affected | browser",
-    "depcruise:report": "node ./bin/dependency-cruiser.mjs src bin test configs types --output-type err-html --config configs/.dependency-cruiser-show-metrics-config.mjs --output-to dependency-violations.html",
-    "depcruise:report:view": "node ./bin/dependency-cruiser.mjs src bin test configs types --output-type err-html --config configs/.dependency-cruiser-show-metrics-config.mjs --output-to - | browser",
+    "depcruise:graph:mermaid:diff": "node ./bin/dependency-cruiser.mjs bin src test types tools --config configs/.dependency-cruiser-unlimited.mts --output-type mermaid --affected $SHA",
+    "depcruise:graph:view": "node ./bin/dependency-cruiser.mjs bin src --prefix vscode://file/$(pwd)/ --config configs/.dependency-cruiser-show-metrics-config.mts --output-type dot-webpage --progress cli-feedback --highlight \"$(watskeburt main)\" | browser",
+    "depcruise:graph:view:diff": "node ./bin/dependency-cruiser.mjs bin src test --prefix vscode://file/$(pwd)/ --config configs/.dependency-cruiser-unlimited.mts --output-type dot-webpage --progress cli-feedback --affected | browser",
+    "depcruise:report": "node ./bin/dependency-cruiser.mjs src bin test configs types --output-type err-html --config configs/.dependency-cruiser-show-metrics-config.mts --output-to dependency-violations.html",
+    "depcruise:report:view": "node ./bin/dependency-cruiser.mjs src bin test configs types --output-type err-html --config configs/.dependency-cruiser-show-metrics-config.mts --output-to - | browser",
     "depcruise:focus": "node ./bin/dependency-cruiser.mjs src bin test configs types tools --progress --no-cache --output-type text --focus",
-    "depcruise:reaches": "node ./bin/dependency-cruiser.mjs src bin test configs types tools --progress --no-cache --config configs/.dependency-cruiser-unlimited.mjs --output-type text --reaches",
+    "depcruise:reaches": "node ./bin/dependency-cruiser.mjs src bin test configs types tools --progress --no-cache --config configs/.dependency-cruiser-unlimited.mts --output-type text --reaches",
     "format": "prettier --log-level warn --write \"src/**/*.?js\" \"configs/**/*.?js\" \"tools/**/*.mjs\" \"bin/*\" \"types/*.d.mts\" \"test/**/*.spec.{cjs,js}\" \"test/**/*.{spec,utl}.mjs\"",
     "format:check": "prettier --log-level warn --check \"src/**/*.?js\" \"configs/**/*.?js\" \"tools/**/*.mjs\" \"bin/*\" \"types/*.d.mts\" \"test/**/*.spec.{cjs,js}\" \"test/**/*.{spec,utl}.mjs\"",
     "lint:eslint": "oxlint bin/dependency-cruiser.mjs bin src test configs tools/**/*.mjs",
@@ -219,14 +219,14 @@
     "version": "npm-run-all --node-run build depcruise:graph:doc scm:stage"
   },
   "dependencies": {
-    "acorn": "8.19.0",
+    "acorn": "8.19.2",
     "acorn-jsx": "5.3.2",
     "acorn-jsx-walk": "2.0.0",
     "acorn-loose": "8.5.2",
     "acorn-walk": "8.3.5",
     "commander": "15.1.0",
-    "enhanced-resolve": "5.27.0",
-    "ignore": "7.0.16",
+    "enhanced-resolve": "5.27.2",
+    "ignore": "7.0.18",
     "interpret": "3.1.1",
     "is-installed-globally": "1.0.1",
     "json5": "2.2.3",
@@ -240,28 +240,28 @@
     "watskeburt": "6.0.0"
   },
   "devDependencies": {
-    "@babel/core": "8.1.3",
-    "@babel/plugin-syntax-jsx": "8.0.1",
-    "@babel/plugin-transform-modules-commonjs": "8.1.3",
-    "@babel/preset-typescript": "8.0.7",
-    "@swc/core": "1.16.22",
-    "@types/node": "^26.6.6",
+    "@babel/core": "8.1.7",
+    "@babel/plugin-syntax-jsx": "8.1.5",
+    "@babel/plugin-transform-modules-commonjs": "8.1.5",
+    "@babel/preset-typescript": "8.1.5",
+    "@swc/core": "1.16.31",
+    "@types/node": "^26.6.11",
     "@types/prompts": "2.4.9",
-    "@vue/compiler-sfc": "3.5.46",
+    "@vue/compiler-sfc": "3.5.47",
     "ajv": "8.20.0",
     "c8": "12.0.0",
     "clean-pkg-json": "2.1.0",
     "coffeescript": "2.7.1",
     "esbuild": "0.28.2",
     "husky": "9.1.7",
-    "lint-staged": "17.6.2",
+    "lint-staged": "17.7.0",
     "mocha": "12.0.3",
     "normalize-newline": "5.0.0",
     "npm-run-all2": "9.1.0",
-    "oxlint": "1.94.0",
-    "prettier": "3.10.1",
+    "oxlint": "1.98.0",
+    "prettier": "3.10.3",
     "proxyquire": "2.1.3",
-    "svelte": "5.59.1",
+    "svelte": "5.61.1",
     "svgo": "4.1.0",
     "symlink-dir": "^7.1.0",
     "upem": "11.0.3",
@@ -276,16 +276,21 @@
     },
     "overrides": {
       "baseline-browser-mapping": "Without this override this transitive dependency will start rudely printing that it is outdated in the middle of our tests (for reading babel configurations, go figure)",
-      "diff": "Transitive dependency of mocha 11.7.5. diff has a low severity vulnerability in < 8.0.3 (see https://github.com/advisories/GHSA-73rr-hh4g-fpgx)"
+      "mocha->glob": "mocha 12.0.3 uses glob 14.0.5 which has a vulno",
+      "mocha->minimatch": "mocha 12.0.3 uses glob 10.x.x which has a vulno",
+      "svgo->css-what": "vulno in <8.1.0. Remove when svgo has bumped it themselves.",
+      "svgo->css-select": "vulno in <7.0.0. Remove when svgo has bumped it themselves."
     }
   },
   "overrides": {
-    "baseline-browser-mapping": "^2.9.15",
+    "baseline-browser-mapping": "^2.11.44",
     "mocha": {
-      "diff": "^8.0.3",
       "glob": "^14.0.6",
-      "minimatch": "^11.0.9",
-      "serialize-javascript": "^7.0.3"
+      "minimatch": "^11.0.9"
+    },
+    "svgo": {
+      "css-what": "^8.1.0",
+      "css-select": "^7.0.0"
     },
     "c8": {
       "test-exclude": {

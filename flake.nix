@@ -20,7 +20,7 @@
           pname = "dependency-cruiser";
           version = (builtins.fromJSON (builtins.readFile ./package.json)).version;
           src = self;
-          npmDepsHash = "sha256-RYKAHJ23EWvksIPnMmAbdNG3jzfn/5vJROyoW6g90iw=";
+          npmDepsHash = "sha256-WzIhhLLAJd7wX5wqKTCEcTwFlbKaAVAsy8Npf+0PFSM=";
           dontNpmBuild = true;
           npmFlags = [ "--ignore-scripts" ];
           meta = {
